@@ -271,6 +271,12 @@ module LevelCapsEX
     return $game_variables && level_cap_mode == 3 && $game_variables[LEVEL_CAP_VARIABLE] > 0
   end
 
+  def scale_trainers?
+    return false unless SCALE_TRAINERS_TO_CAP
+    return false if $game_switches && $game_switches[LEVEL_CAP_BYPASS_SWITCH]
+    return hard_cap? || soft_cap?
+  end
+
   def items_capped?
     return true if hard_cap?
     return soft_cap? && ITEMS_RESPECT_SOFT_CAP

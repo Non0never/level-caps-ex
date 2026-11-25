@@ -15,19 +15,25 @@ class Pokemon
     @level_cap_npc_owner = !!(npc_owner_id && new_owner.id == npc_owner_id)
   end
 
+  def level_cap_exempt?
+    return @level_cap_npc_owner && !LevelCapsEX.scale_trainers?
+  end
+
+  def level_cap_max_level
+    return level_cap_exempt? ? Settings::MAXIMUM_LEVEL : GameData::GrowthRate.max_level
+  end
+
   def level=(value)
     validate value => Integer
-    if value < 1 || value > GameData::GrowthRate.max_level
-      max_lvl = GameData::GrowthRate.max_level
+    max_lvl = level_cap_max_level
+    if value < 1 || value > max_lvl
       limit = (value < 1)? ["below the minimum of level 1", "1"] : ["above the maximum of level #{max_lvl}", "#{max_lvl}"]
       echoln _INTL("Level {1} for {2} is not a valid level as it goes {3}. The level has been reset to {4}",
                     value, self, limit[0], limit[1])
-      value = value.clamp(1, GameData::GrowthRate.max_level)
+      value = value.clamp(1, max_lvl)
     end
 
-    enemy_bypass = $game_switches && $game_switches[LevelCapsEX::LEVEL_CAP_BYPASS_SWITCH] &&
-                   @level_cap_npc_owner
-    if LevelCapsEX.hard_cap? && !enemy_bypass && value > LevelCapsEX.level_cap
+    if LevelCapsEX.hard_cap? && !level_cap_exempt? && value > LevelCapsEX.level_cap
       value = LevelCapsEX.level_cap
     end
 
@@ -43,7 +49,8 @@ class Pokemon
 
   def level
     @level = growth_rate.level_from_exp(@exp) if !@level
-    self.level = GameData::GrowthRate.max_level if @level > GameData::GrowthRate.max_level
+    max_lvl = level_cap_max_level
+    self.level = max_lvl if @level > max_lvl
     return @level
   end
 end
@@ -62,11 +69,7 @@ class Battle
   def initialize(*args)
     __level_caps_initialize(*args)
 
-    if $game_switches && $game_switches[LevelCapsEX::LEVEL_CAP_BYPASS_SWITCH]
-      return
-    end
-
-    return unless LevelCapsEX.hard_cap? || LevelCapsEX.soft_cap?
+    return unless LevelCapsEX.scale_trainers?
 
     if opponent && opponent.is_a?(Array)
       opponent.each do |trainer|
@@ -343,7 +346,7 @@ class Trainer
   def enforce_level_cap
 
     return if !$game_switches
-    return if $game_switches[LevelCapsEX::LEVEL_CAP_BYPASS_SWITCH] && is_a?(NPCTrainer)
+    return if is_a?(NPCTrainer) && !LevelCapsEX.scale_trainers?
     return unless LevelCapsEX.hard_cap? || LevelCapsEX.soft_cap?
 
     return if @_level_cap_enforced

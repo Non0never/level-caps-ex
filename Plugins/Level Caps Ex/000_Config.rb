@@ -8,6 +8,8 @@ module LevelCapsEX
 
   LEVEL_CAP_BYPASS_SWITCH = 200
 
+  SCALE_TRAINERS_TO_CAP   = true
+
   LOG_LEVEL_CAP_CHANGES   = true
 
   BADGE_AUTO_CAP = true
