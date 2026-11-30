@@ -234,14 +234,14 @@ class Battle
       levelMaxExp = growth_rate.minimum_exp_for_level(curLevel + 1)
       tempExp2 = (levelMaxExp < expFinal) ? levelMaxExp : expFinal
       pkmn.exp = tempExp2
-      @scene.pbEXPBar(battler, levelMinExp, levelMaxExp, tempExp1, tempExp2)
+      visuals.pbEXPBar(battler, levelMinExp, levelMaxExp, tempExp1, tempExp2)
       tempExp1 = tempExp2
       curLevel += 1
       if curLevel > newLevel
 
         pkmn.calc_stats
         battler&.pbUpdate(false)
-        @scene.pbRefreshOne(battler.index) if battler
+        visuals.pbRefreshOne(battler.index) if battler
         break
       end
 
@@ -255,9 +255,9 @@ class Battle
       battler.pokemon.changeHappiness("levelup") if battler&.pokemon
       pkmn.calc_stats
       battler&.pbUpdate(false)
-      @scene.pbRefreshOne(battler.index) if battler
+      visuals.pbRefreshOne(battler.index) if battler
       pbDisplayPaused(_INTL("{1} grew to Lv. {2}!", pkmn.name, curLevel)) { pbSEPlay("Pkmn level up") }
-      @scene.pbLevelUp(pkmn, battler, oldTotalHP, oldAttack, oldDefense,
+      visuals.pbLevelUp(pkmn, battler, oldTotalHP, oldAttack, oldDefense,
                        oldSpAtk, oldSpDef, oldSpeed)
 
       moveList = pkmn.getMoveList

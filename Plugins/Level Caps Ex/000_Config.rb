@@ -1,3 +1,8 @@
+Battle::Visuals = Battle::Scene if !defined?(Battle::Visuals)
+class Battle
+  def visuals; return @scene; end if !method_defined?(:visuals)
+end
+
 module LevelCapsEX
 
   LEVEL_CAP_VARIABLE      = 198
